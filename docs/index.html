@@ -1567,6 +1567,7 @@
               <li><strong>一個容易被忽略的陷阱</strong>：三個引擎的連線逾時都設為 3 秒。若您的電腦沒有獨立顯卡、純以 CPU 執行 3B 模型，每句可能剛好卡在 2~4 秒而間歇性逾時；而且後端一旦偵測到逾時，<strong>該次工作階段後續將不再嘗試 Ollama</strong>，全部改走備援翻譯。您可能以為正在使用 Ollama，實際上早已退回 Google 翻譯。請查看後端視窗是否印出「偵測到本機 Ollama 未啟動」以確認。</li>
             </ul>
             <strong>選擇建議：</strong>追求翻譯品質請使用 DeepSeek；重視隱私（例如翻譯公司內部會議）請使用 Ollama 並盡量選用 7B 模型；其餘一般情況下，內建免費的 Google 翻譯已經足夠。
+            <br><br><small>※ <strong>V20261214 更新</strong>：Ollama 逾時已拆分為「連線 0.5 秒 / 讀取 15 秒」，偶發讀取逾時僅該句暫改用備援，不再於整個工作階段停用 Ollama；且外掛已新增「嚴格離線模式」可徹底避免文字外送至雲端。</small>
           </div>
         </div>
         <!-- Q13 (Ollama cold start / warm-up) -->
@@ -1618,7 +1619,7 @@
               <li>在「使用者變數」新增：變數名稱 <code>OLLAMA_KEEP_ALIVE</code>，變數值 <code>-1</code>。</li>
               <li><strong>完全結束 Ollama</strong>（系統列圖示按右鍵 → Quit），再重新啟動。</li>
             </ol>
-            <small>※ 注意兩點：一、設定環境變數後<strong>仍需第一次請求把模型叫起來</strong>，最穩定的組合是「設定環境變數 + 開機後執行一次預熱指令」。二、模型常駐會<strong>持續佔用約 2GB 記憶體</strong>，若您的電腦記憶體吃緊或不常使用字幕功能，建議維持手動預熱即可。</small>
+            <small>※ 注意兩點：一、設定環境變數後<strong>仍需第一次請求把模型叫起來</strong>，最穩定的組合是「設定環境變數 + 開機後執行一次預熱指令」。二、模型常駐會<strong>持續佔用約 2GB 記憶體</strong>，若您的電腦記憶體吃緊或不常使用字幕功能，建議維持手動預熱即可。三、<strong>V20261214 起</strong>已將 Ollama 讀取逾時放寬至 15 秒，冷啟動逾時時僅該句暫時退回備援、不再停用 Ollama，但預熱仍可避免第一句等待過久。</small>
           </div>
         </div>
         <!-- Q14 (Non-ASCII path breaks ASR) -->
@@ -1628,7 +1629,7 @@
             <span data-i18n="faq14-title">問題 14：外掛一直卡在「連線中...」、完全沒有字幕，後端出現 invalid unordered_map 錯誤？</span>
           </h4>
           <div class="faq-desc" data-i18n="faq14-desc">
-            <div class="alert-box"><strong>⚠️ 最常見原因：本系統資料夾的完整路徑中含有中文字（或其他非英文字元）。</strong>例如解壓縮到「<code>桌面\即時字幕</code>」、「<code>下載\分享會</code>」，或 Windows 使用者名稱本身是中文（<code>C:\Users\王小明\</code>）。</div>
+            <div class="alert-box"><strong>⚠️ 最常見原因：本系統資料夾的完整路徑中含有中文字（或其他非英文字元）。</strong>例如解壓縮到「<code>桌面\即時字幕</code>」、「<code>下載\分享會</code>」，或 Windows 使用者名稱本身是中文（<code>C:\Users\王小明\</code>）。<br><small>※ <strong>V20261214 起</strong>已內建 <code>tokens.txt</code> 自動映射至純英文暫存路徑與啟動自檢；若使用舊版整合包，或 Windows 使用者名稱含中文導致系統暫存目錄也含中文時，請依以下步驟移至純英文路徑。</small></div>
             典型症狀：
             <ul>
               <li>外掛面板的連線狀態<strong>永遠停在「連線中...」</strong>，擷取狀態卻顯示「擷取中」。</li>
@@ -1662,6 +1663,29 @@
               <li><strong>如何確認</strong>：在檔案總管開啟該資料夾，點一下上方網址列，即可看到完整路徑；確認整條路徑從磁碟代號到最後一層都沒有中文字。</li>
             </ol>
             <small>※ 此問題與外掛、瀏覽器、模型檔本身皆無關，純粹由路徑字元造成。移動資料夾後不需要重新下載任何模型，也不需要重新安裝外掛。</small>
+          </div>
+        </div>
+        <!-- Q15 (Port 8000 Errno 13 / Custom Port) -->
+        <div class="faq-card">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+            <span data-i18n="faq15-title">問題 15：後端啟動失敗，出現 [Errno 13] 嘗試存取通訊端被拒絕（Port 8000 權限不足），如何更改 Port？</span>
+          </h4>
+          <div class="faq-desc" data-i18n="faq15-desc">
+            這在 Windows 上通常不是程式 Bug，而是 <strong>Port 8000 已被 Windows 系統保留</strong>（常見於啟用了 Hyper-V、WSL2 或 Docker Desktop 的電腦），或正被其他本機程式佔用。
+            <br><br>
+            <strong>最推薦解法：改用其他 Port（V20261214 起原生支援）</strong>
+            <ol>
+              <li><strong>以自訂 Port 啟動後端</strong>（以 <code>8080</code> 為例，任選一種方式）：
+                <div class="cmd-box">LiveCaptionServer.exe --port 8080</div>
+                若您使用一鍵啟動批次檔，也可以用記事本開啟 <code>點我啟動【即時字幕】後端服務.bat</code>，取消 <code>rem set LIVECAPTION_PORT=8080</code> 前面的 <code>rem</code> 後存檔再執行；原始碼用戶請執行 <code>python main.py --port 8080</code>。
+              </li>
+              <li><strong>同步修改外掛設定</strong>：點擊 Chrome 的 LiveCaption 外掛圖示，拉到面板最下方「<strong>本機後端伺服器設定 → 後端連接埠 (Port)</strong>」，將預設的 <code>8000</code> 改為 <code>8080</code> 即可正常連線。</li>
+            </ol>
+            <strong>若想排查或釋放原本的 Port 8000：</strong>以系統管理員身分開啟 CMD / PowerShell 執行以下指令檢查與重啟 Windows NAT 服務：
+            <div class="cmd-box">netstat -ano | findstr :8000
+netsh interface ipv4 show excludedportrange protocol=tcp
+net stop winnat &amp;&amp; net start winnat</div>
           </div>
         </div>
       </div>
