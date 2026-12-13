@@ -40,8 +40,9 @@ Studio0808 LiveCaption 是一套專為瀏覽器影片設計的即時語音識別
 
 如果您不想配置開發環境，可以直接下載一鍵執行的離線整合發布包：
 
-*   **[下載一鍵運行離線整合包 (Google Drive)](https://drive.google.com/file/d/1mepxzOthPV2NeWjwenk8yNsSSB0vaJGF/view?usp=sharing)**
-*   **版本檔案**：`LiveCaption_V20260621.ZIP` (含所有必備的 AI 語音模型與批次啟動檔)
+*   **[下載一鍵運行離線整合包 (Google Drive)](https://drive.google.com/file/d/1LGAqurwfgAAXcCWjafF15ERNfPCTrFOG/view?usp=drive_link)**
+*   **版本檔案**：`LiveCaption_V20261214.zip`（更新日期：**2026-12-14**，含最新後端、Chrome 外掛、五語系手冊與所有必備 AI 語音模型）
+*   **SHA-256**：`0d24e02a8df32fccb615cf3c5bb5c2349cdd57f5032c5e89d6157d07d29ea624`
 
 ---
 
@@ -83,7 +84,7 @@ LiveCaption/
 
 ### 步驟 1：啟動後端伺服器 (Backend Server)
 如果您使用的是**離線整合發布包**：
-1. 下載並解壓縮 `LiveCaption_V20260621.ZIP`。
+1. 下載並解壓縮 `LiveCaption_V20261214.zip`。
 2. 進入目錄並雙擊執行 **`點我啟動【即時字幕】後端服務.bat`**。
 3. 當 CMD 視窗顯示 `INFO: Uvicorn running on http://127.0.0.1:8000` 即代表啟動成功，請保持該視窗開啟。
 

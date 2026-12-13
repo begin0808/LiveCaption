@@ -40,8 +40,9 @@ This system uses **real-time sentence-level streaming detection & translation te
 
 If you do not want to configure the Python development environment, you can download the pre-compiled, one-click execution offline bundle:
 
-*   **[Download One-Click Offline Bundle (Google Drive)](https://drive.google.com/file/d/1mepxzOthPV2NeWjwenk8yNsSSB0vaJGF/view?usp=sharing)**
-*   **Version File**: `LiveCaption_V20260621.ZIP` (Includes all necessary AI speech models and batch startup files)
+*   **[Download One-Click Offline Bundle (Google Drive)](https://drive.google.com/file/d/1LGAqurwfgAAXcCWjafF15ERNfPCTrFOG/view?usp=drive_link)**
+*   **Version File**: `LiveCaption_V20261214.zip` (Updated: **2026-12-14**; includes latest backend, Chrome extension, 5-language manual, and all required AI speech models)
+*   **SHA-256**: `0d24e02a8df32fccb615cf3c5bb5c2349cdd57f5032c5e89d6157d07d29ea624`
 
 ---
 
@@ -83,7 +84,7 @@ LiveCaption/
 
 ### Step 1: Start the Backend Server
 If using the **Pre-Packaged Offline Bundle**:
-1. Download and extract `LiveCaption_V20260621.ZIP`.
+1. Download and extract `LiveCaption_V20261214.zip`.
 2. Enter the directory and double-click to run **`點我啟動【即時字幕】後端服務.bat`**.
 3. Once the CMD window displays `INFO: Uvicorn running on http://127.0.0.1:8000`, the server is running. Keep this window open.
 
