@@ -8,7 +8,7 @@
 [![Platform: Windows | macOS](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-brightgreen.svg)](#)
 [![ASR: SenseVoice](https://img.shields.io/badge/ASR-SenseVoice--Small-orange.svg)](#)
 
-Studio0808 LiveCaption 是一套專為瀏覽器影片設計的即時語音識別與雙語字幕翻譯系統。完全在您的本機電腦執行，擁有 100% 的隱私保護與極低延遲的解碼速度。
+Studio0808 LiveCaption 是一套專為瀏覽器影片設計的即時語音識別與雙語字幕翻譯系統。語音辨識 100% 在您的本機電腦執行，翻譯可依需求選擇全離線本機模型（Ollama）或雲端引擎（DeepSeek／Google），兼顧隱私保護與低延遲體驗。
 
 > ⚠️ **語音辨識支援語系**：本系統採用阿里巴巴開源的 **SenseVoice-Small** 語音模型，目前僅支援 **中文（含粵語）、英語、日語、韓語** 的語音辨識。尚不支援西班牙語、法語、德語、俄語等歐語系語音辨識，敬請留意。
 
@@ -26,9 +26,10 @@ Studio0808 LiveCaption 是一套專為瀏覽器影片設計的即時語音識別
 2. **即時流式斷句與語音辨識 (Near Real-time Stream Processing)**：
    - 播放影片時，瀏覽器會將音訊切片以 WebSocket 二進位串流即時傳送至 Python 後端。
    - 後端利用高效的 **Silero VAD (語音活動檢測)** 進行即時流式監聽與斷句（預設當說話停頓達 0.5 秒時自動切分句子），並在句子結束的瞬間交給 **SenseVoice-Small** 大模型進行高速本機解碼。
-   - **效果**：幾乎是「隨說隨翻」的即時句級字幕顯示（在人說完話後約 100ms ~ 300ms 內完成辨識與翻譯），而不是整段影片播完才處理。
-3. **100% 全本機離線隱私保障 (Privacy-First)**：
-   - 可選全離線架構：語音辨識由 **Sherpa-ONNX** 處理，翻譯可搭配本機 **Ollama**（建議使用 Qwen 2.5 3B 語意對齊佳），所有音訊與文本皆不離機，保證絕對隱私。
+   - **效果**：幾乎是「隨說隨翻」的即時句級字幕顯示（在人說完話後，包含 VAD 靜音判定、本機辨識與翻譯，通常約 1 ~ 2 秒內顯示），而不是整段影片播完才處理。
+3. **本機語音辨識與可選全離線隱私模式 (Privacy-First)**：
+   - 語音辨識 100% 由本機 **Sherpa-ONNX** 處理，音訊永不上傳。
+   - 搭配本機 **Ollama**（建議使用 Qwen 2.5 3B）並於外掛勾選 **「嚴格離線模式」** 時，翻譯文字亦完全不離機，絕不外傳至任何雲端服務。
 4. **熱插拔多軌翻譯引擎**：
    - 整合 OpenCC 本地繁簡轉換、本機 Ollama 離線翻譯，亦支援 DeepSeek 雲端 API 及免費 Google Translate API 作為備用，讓低配備電腦也能享受高速翻譯。
    - **⚠️ 請注意**：發布包內建的 AI 模型（SenseVoice-Small、Silero VAD）僅負責**語音辨識**。翻譯引擎中的 **Ollama 需另行安裝**、**DeepSeek 需自行申請付費金鑰**；兩者皆未設定時，系統會自動使用免費的 Google Translate，字幕仍可正常運作（詳見下方「翻譯引擎設定」）。
@@ -49,9 +50,9 @@ Studio0808 LiveCaption 是一套專為瀏覽器影片設計的即時語音識別
 *   **極低延遲分頁音訊擷取**：藉由 Chrome Extension 獨創的分頁音訊 Loopback 機制，精準擷取分頁播放的音軌（不影響電腦其他音訊與錄音設備）。
 *   **本機離線 AI 語音辨識**：後端搭載 Sherpa-ONNX 架構與阿里巴巴開源的 **SenseVoice-Small** 語音大模型，支援中、英、日、韓、粵語等語音，離線解碼速度極快，準確度高。
 *   **自由切換翻譯引擎**：內建免費 Google Translate 備援，開箱即用；亦可自行安裝本機 **Ollama** 推理框架（推薦搭配 Qwen 2.5 3B 模型）進行全離線翻譯，或填入 **DeepSeek** 雲端金鑰，以極低成本取得高品質雙語對照。（Ollama 與 DeepSeek 皆需另行安裝或申請）
-*   **高顏值字幕懸浮視窗**：精心設計的毛玻璃 (Glassmorphism) 半透明質感底框，支援字體大小、顏色自訂，具備滑鼠穿透（不影響影片操作）、手勢拖拽定位與雙擊位置重置。
+*   **高顏值字幕懸浮視窗**：精心設計的毛玻璃 (Glassmorphism) 半透明質感底框，支援字體大小、顏色自訂，並支援手勢拖拽定位與雙擊位置重置。
 *   **多行歷史字幕滾動**：可選擇保留 0 - 2 行歷史字幕，舊字幕會以半透明、縮小解碼在上方滾動，避免字幕跳過快而漏看。
-*   **100% 離線隱私安全**：所有音訊擷取、語音辨識、模型翻譯與字幕繪製皆在本機完成，無需連網，資料絕不外洩。
+*   **可選全離線隱私保護與自動逐字稿**：語音辨識 100% 本機執行；啟用本機 Ollama 搭配「嚴格離線模式」即可完全斷網使用。並內建可開關的 Markdown 逐字稿自動存檔功能。
 
 ---
 
@@ -60,16 +61,20 @@ Studio0808 LiveCaption 是一套專為瀏覽器影片設計的即時語音識別
 ```text
 LiveCaption/
 ├── backend/                  # Python 後端伺服器原始碼
-│   ├── docs/                 # 說明網頁與多國語言翻譯檔
 │   ├── main.py               # 後端 WebSocket 伺服器主程式
 │   ├── requirements.txt      # Python 依賴包清單
-│   ├── download_models.py    # AI 模型自動下載腳本
-│   └── build_release.py      # 一鍵打包編譯腳本
-├── extension/                # Chrome 瀏覽器外掛原始碼
+│   ├── download_models.py    # AI 模型自動下載與完整性檢查腳本
+│   ├── build_release.py      # 一鍵打包編譯腳本
+│   └── test_pipeline.py      # 模型冒煙測試腳本
+├── extension/                # Chrome 瀏覽器外掛原始碼 (Manifest V3)
 │   ├── manifest.json         # 外掛設定檔
+│   ├── background.js         # Service Worker 背景協調
+│   ├── content.js            # 網頁懸浮字幕渲染
 │   ├── popup.html/js/css     # 外掛控制面板
-│   └── offscreen.html/js     # 分頁音訊擷取行程
-└── README.md                 # 說明文件
+│   └── offscreen.html/js     # 分頁音訊擷取與 WebSocket 串流
+├── docs/                     # GitHub Pages 線上多國語言手冊
+├── README.md                 # 中文說明文件
+└── README_EN.md              # 英文說明文件
 ```
 
 ---
@@ -83,7 +88,7 @@ LiveCaption/
 3. 當 CMD 視窗顯示 `INFO: Uvicorn running on http://127.0.0.1:8000` 即代表啟動成功，請保持該視窗開啟。
 
 如果您使用的是**原始碼運行**（跨平台 Mac/Windows）：
-1. 確保已安裝 Python 3.8+ 環境。
+1. 確保已安裝 **Python 3.10–3.12（建議，亦支援 3.13+）** 環境。
 2. 進入 `backend` 資料夾安裝依賴包：
    ```bash
    pip install -r requirements.txt
@@ -92,10 +97,23 @@ LiveCaption/
    ```bash
    python download_models.py
    ```
-4. 啟動伺服器：
+4. 啟動伺服器（預設 Port `8000`）：
    ```bash
    python main.py
    ```
+
+> **🔧 進階：自訂後端連接埠 (Port)**  
+> 若 Windows 因 Hyper-V / WSL2 / Docker 保留或程式衝突導致 `Port 8000` 出現 `[Errno 13] 存取權限不足`，可改用其他 Port 啟動：
+> ```bash
+> python main.py --port 8080
+> # 或透過環境變數：LIVECAPTION_PORT=8080 python main.py
+> # （新版打包執行檔亦支援：LiveCaptionServer.exe --port 8080）
+> ```
+> 啟動後，請在 Chrome 外掛面板最下方的 **「本機後端伺服器設定 → 後端連接埠 (Port)」** 同步改為 `8080` 即可連線。
+
+> **📝 逐字稿自動存檔與嚴格離線模式**  
+> * 外掛面板可隨時勾選／取消 **「自動儲存逐字稿紀錄 (.md)」**；啟用時會在辨識出第一句字幕後自動寫入 `transcripts/`（打包版位於 `LiveCaptionServer/transcripts/`，無權限時自動改存至 `文件\LiveCaption\transcripts\`），啟動後端時會於終端機顯示完整存檔路徑。  
+> * 若有高度隱私需求，請安裝本機 Ollama 並勾選 **「嚴格離線模式」**，系統將絕不送出任何字幕至 DeepSeek 或 Google。
 
 ### 步驟 2：載入 Chrome 瀏覽器外掛 (Extension)
 1. 在 Chrome 瀏覽器網址列輸入並前往 `chrome://extensions/`。

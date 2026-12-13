@@ -8,7 +8,7 @@
 [![Platform: Windows | macOS](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-brightgreen.svg)](#)
 [![ASR: SenseVoice](https://img.shields.io/badge/ASR-SenseVoice--Small-orange.svg)](#)
 
-Studio0808 LiveCaption is a real-time speech recognition and bilingual subtitle translation system designed specifically for browser videos. Running entirely on your local machine, it offers 100% privacy protection and ultra-low latency.
+Studio0808 LiveCaption is a real-time speech recognition and bilingual subtitle translation system designed specifically for browser videos. Speech recognition runs 100% locally on your machine, and translation supports either fully offline local models (Ollama) or cloud engines (DeepSeek / Google), balancing privacy and low latency.
 
 > ⚠️ **Supported Speech Languages**: This system uses Alibaba's open-source **SenseVoice-Small** speech model, which currently supports speech recognition for **Chinese (including Cantonese), English, Japanese, and Korean** only. European languages such as Spanish, French, German, and Russian are **not** supported for speech recognition at this time.
 
@@ -26,9 +26,10 @@ This system uses **real-time sentence-level streaming detection & translation te
 2. **Near Real-time Stream Processing (Dynamic ASR & VAD)**:
    - While playing a video, the browser slices audio and streams it to the Python backend in real-time using binary WebSockets.
    - The backend runs an optimized local **Silero VAD (Voice Activity Detection)** model on the stream to dynamically chunk sentences (detecting short pauses, e.g., 0.5s silence). As soon as a sentence ends, it is immediately dispatched to the local **SenseVoice-Small** engine.
-   - **Experience**: Near-real-time sentence-level captions and translation (showing up about 100ms - 300ms after speech ends) instead of processing the video after it finishes.
-3. **100% Offline & Privacy-First**:
-   - Supports a fully offline stack: ASR powered by local **Sherpa-ONNX**, and translation powered by local **Ollama** (Qwen 2.5 3B recommended). All audio processing and text generation remain strictly on your local machine.
+   - **Experience**: Near-real-time sentence-level captions and translation (typically appearing within ~1–2 seconds after speech pauses, including VAD silence detection, local ASR, and translation) instead of processing the video after it finishes.
+3. **Local ASR & Optional Strict Offline Privacy (Privacy-First)**:
+   - Speech recognition runs 100% locally via **Sherpa-ONNX** — your audio never leaves your computer.
+   - Pairing local **Ollama** (Qwen 2.5 3B recommended) with **Strict Offline Mode** in the extension guarantees translation text is never sent to any cloud service either.
 4. **Hot-Swappable Translation Engines**:
    - Supports OpenCC for local Traditional/Simplified Chinese conversion, local Ollama offline translation, online DeepSeek API, and a free Google Translate API fallback.
    - **⚠️ Please note**: The AI models bundled with the release package (SenseVoice-Small, Silero VAD) handle **speech recognition only**. Among the translation engines, **Ollama must be installed separately** and **DeepSeek requires your own paid API key**. If neither is configured, the system automatically uses free Google Translate and captions still work normally (see "Translation Engine Setup" below).
@@ -49,9 +50,9 @@ If you do not want to configure the Python development environment, you can down
 *   **Ultra-Low Latency Tab Audio Capture**: Uses a unique Chrome Extension tab audio loopback mechanism to precisely capture audio tracks playing in the active tab without affecting other system audio or recording devices.
 *   **Offline Local AI Speech Recognition**: Powered by the Sherpa-ONNX architecture and Alibaba's open-source **SenseVoice-Small** speech model. Supports Chinese, English, Japanese, Korean, and Cantonese with extremely fast local decoding.
 *   **Flexible Translation Engines**: Ships with a free Google Translate fallback that works out of the box; you may optionally install the local **Ollama** framework (Qwen 2.5 3B recommended) for fully offline translation, or supply an online **DeepSeek** Cloud API key for near-human quality translation. (Both Ollama and DeepSeek require separate installation or registration.)
-*   **Premium Glassmorphism Subtitle Window**: An elegant semi-transparent floating window overlay supporting custom font sizes and colors, mouse click-through, drag-and-drop repositioning, and double-click to reset.
+*   **Premium Glassmorphism Subtitle Window**: An elegant semi-transparent floating window overlay supporting custom font sizes and colors, drag-and-drop repositioning, and double-click to reset.
 *   **Multi-Line History Subtitle Scrolling**: Retains 0 to 2 lines of historical subtitles, fading and shrinking older lines upward to ensure you don't miss fast-paced speech.
-*   **100% Offline Privacy & Security**: All audio capture, speech recognition, translation, and rendering are done locally. No internet access is required, ensuring absolute privacy.
+*   **Optional Full Offline Privacy & Auto-Saved Transcripts**: Speech recognition is 100% local; pair local Ollama with **Strict Offline Mode** for a zero-cloud workflow, and toggle automatic Markdown transcript saving on or off directly from the popup.
 
 ---
 
@@ -60,16 +61,20 @@ If you do not want to configure the Python development environment, you can down
 ```text
 LiveCaption/
 ├── backend/                  # Python backend server source code
-│   ├── docs/                 # Documentation website and localization files
 │   ├── main.py               # Main backend WebSocket server
 │   ├── requirements.txt      # Python dependencies
-│   ├── download_models.py    # AI models automatic downloader
-│   └── build_release.py      # Build and compile release package script
-├── extension/                # Chrome browser extension source code
+│   ├── download_models.py    # AI models atomic downloader & verifier
+│   ├── build_release.py      # Build and compile release package script
+│   └── test_pipeline.py      # Model smoke test script
+├── extension/                # Chrome browser extension source code (Manifest V3)
 │   ├── manifest.json         # Extension manifest file
+│   ├── background.js         # Service Worker coordinator
+│   ├── content.js            # Floating subtitle overlay renderer
 │   ├── popup.html/js/css     # Extension popup controller panel
-│   └── offscreen.html/js     # Tab audio capture worker context
-└── README.md                 # Project README (Traditional Chinese)
+│   └── offscreen.html/js     # Tab audio capture & WebSocket streaming
+├── docs/                     # GitHub Pages multilingual documentation site
+├── README.md                 # Project README (Traditional Chinese)
+└── README_EN.md              # Project README (English)
 ```
 
 ---
@@ -83,7 +88,7 @@ If using the **Pre-Packaged Offline Bundle**:
 3. Once the CMD window displays `INFO: Uvicorn running on http://127.0.0.1:8000`, the server is running. Keep this window open.
 
 If running from **Source Code** (Cross-platform Mac/Windows):
-1. Ensure Python 3.8+ is installed.
+1. Ensure **Python 3.10–3.12 (recommended; 3.13+ also supported)** is installed.
 2. Enter the `backend` folder and install dependencies:
    ```bash
    pip install -r requirements.txt
@@ -92,10 +97,23 @@ If running from **Source Code** (Cross-platform Mac/Windows):
    ```bash
    python download_models.py
    ```
-4. Launch the server:
+4. Launch the server (default port `8000`):
    ```bash
    python main.py
    ```
+
+> **🔧 Advanced: Custom Backend Port**  
+> If port `8000` is reserved by Windows (Hyper-V / WSL2 / Docker) or already in use (`[Errno 13] Permission denied`), start the backend on another port:
+> ```bash
+> python main.py --port 8080
+> # Or via environment variable: LIVECAPTION_PORT=8080 python main.py
+> # (Future Windows release builds also support: LiveCaptionServer.exe --port 8080)
+> ```
+> Then update **Local Backend Server → Backend Port** at the bottom of the extension popup to `8080`.
+
+> **📝 Auto-Saved Transcripts & Strict Offline Mode**  
+> * Toggle **Auto-save Transcript (.md)** directly in the extension popup. Files are created lazily on the first recognized line under `transcripts/` (or `~/Documents/LiveCaption/transcripts/` if the app folder is read-only); the exact path is printed when the backend starts.  
+> * For strict privacy, pair local Ollama with **Strict Offline Mode** — the backend will never send subtitle text to DeepSeek or Google Translate.
 
 ### Step 2: Load the Chrome Extension
 1. Open Chrome and navigate to `chrome://extensions/`.
