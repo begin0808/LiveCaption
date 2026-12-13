@@ -403,7 +403,60 @@ async def websocket_endpoint(websocket: WebSocket):
         last_active_time = time.time()
         print(f"WebSocket 客戶端已中斷連線。當前連線數: {active_connections}")
 
+def resolve_port() -> int:
+    import argparse
+    parser = argparse.ArgumentParser(description="Studio0808 LiveCaption 後端伺服器")
+    parser.add_argument(
+        "--port", "-p",
+        type=int,
+        default=None,
+        help="伺服器監聽的連接埠（預設 8000，亦可透過環境變數 LIVECAPTION_PORT 指定）",
+    )
+    args, _ = parser.parse_known_args()
+
+    if args.port is not None:
+        port = args.port
+    else:
+        env_port = os.environ.get("LIVECAPTION_PORT", "").strip()
+        if env_port:
+            try:
+                port = int(env_port)
+            except ValueError:
+                print(f"[警告] 環境變數 LIVECAPTION_PORT='{env_port}' 格式無效，將改用預設 Port 8000。")
+                port = 8000
+        else:
+            port = 8000
+
+    if not (1 <= port <= 65535):
+        print(f"[錯誤] 無效的 Port 編號：{port}，請指定 1~65535 之間的整數。")
+        sys.exit(1)
+
+    return port
+
+
+def ensure_port_available(host: str, port: int):
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        try:
+            s.bind((host, port))
+        except OSError as e:
+            print(f"\n[錯誤] 無法監聽 {host}:{port}（{e}）")
+            print("可能原因與解決方式：")
+            print(f"  1. Port {port} 可能已被 Windows (Hyper-V / WSL2 / Docker) 系統保留，或正被其他程式佔用。")
+            print("  2. 您可以改用其他未被佔用的 Port 啟動，例如：")
+            if getattr(sys, "frozen", False):
+                print("       LiveCaptionServer.exe --port 8080")
+            else:
+                print("       python main.py --port 8080")
+            print("     （或先設定環境變數 LIVECAPTION_PORT=8080 後再啟動）")
+            print("  3. 啟動後，請在 Chrome 外掛面板的「後端連接埠 (Port)」填入相同的 Port（例如 8080）。\n")
+            sys.exit(1)
+
+
 if __name__ == "__main__":
     import uvicorn
-    # 預設執行在 8000 埠
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    host = "127.0.0.1"
+    port = resolve_port()
+    ensure_port_available(host, port)
+    print(f"正在啟動 LiveCaption 後端伺服器：http://{host}:{port}")
+    uvicorn.run(app, host=host, port=port)

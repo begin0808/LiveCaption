@@ -79,7 +79,9 @@ echo ===================================================
 echo   正在啟動 Studio0808 LiveCaption 語音翻譯後端伺服器...
 echo ===================================================
 echo.
-LiveCaptionServer.exe
+rem 如需更改預設 Port (8000)，可取消下行註解並改成其他 Port（並同步修改外掛面板的後端連接埠）：
+rem set LIVECAPTION_PORT=8080
+LiveCaptionServer.exe %*
 echo.
 echo 伺服器已結束運行。
 pause

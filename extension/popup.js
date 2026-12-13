@@ -15,6 +15,7 @@ const bgColorInput = document.getElementById('bg-color');
 const textColorInput = document.getElementById('text-color');
 const fontSizeInput = document.getElementById('font-size');
 const historyLinesInput = document.getElementById('history-lines');
+const backendPortInput = document.getElementById('backend-port');
 
 let isCapturing = false;
 
@@ -63,6 +64,8 @@ const i18n = {
     titleVad: '進階語音切分設定 (VAD)',
     labelMinSilence: '斷句靜音時間:',
     labelMaxSpeech: '單句最長上限:',
+    titleBackend: '本機後端伺服器設定',
+    labelBackendPort: '後端連接埠 (Port，預設 8000)',
     footerText: '100% 離線隱私保護 • Studio0808',
     second: '秒',
     alertPermission: '無法取得音訊擷取權限，請確認頁面為可播放媒體的網頁。\n錯誤資訊: '
@@ -110,6 +113,8 @@ const i18n = {
     titleVad: '高级语音切分设置 (VAD)',
     labelMinSilence: '断句静音时间:',
     labelMaxSpeech: '单句最长上限:',
+    titleBackend: '本地后端服务器设置',
+    labelBackendPort: '后端端口 (Port，默认 8000)',
     footerText: '100% 离线隐私保护 • Studio0808',
     second: '秒',
     alertPermission: '无法获取音频捕获权限，请确认页面为可播放媒体的网页。\n错误信息: '
@@ -157,6 +162,8 @@ const i18n = {
     titleVad: 'Advanced Speech Segmentation (VAD)',
     labelMinSilence: 'Silence Threshold:',
     labelMaxSpeech: 'Max Speech Duration:',
+    titleBackend: 'Local Backend Server',
+    labelBackendPort: 'Backend Port (default: 8000)',
     footerText: '100% Offline Privacy Protection • Studio0808',
     second: 's',
     alertPermission: 'Failed to acquire audio capture permission. Please ensure the page contains playable media.\nError: '
@@ -204,6 +211,8 @@ const i18n = {
     titleVad: '高度な音声セグメンテーション (VAD)',
     labelMinSilence: '無音判定時間:',
     labelMaxSpeech: '単句最大時間:',
+    titleBackend: 'ローカルバックエンド設定',
+    labelBackendPort: 'バックエンドポート (既定: 8000)',
     footerText: '100% オフラインプライバシー保護 • Studio0808',
     second: '秒',
     alertPermission: '音声キャプチャ権限を取得できませんでした。メディア再生可能なページであることを確認してください。\nエラー情報: '
@@ -251,6 +260,8 @@ const i18n = {
     titleVad: '고급 음성 분할 설정 (VAD)',
     labelMinSilence: '음절 무음 시간:',
     labelMaxSpeech: '한 줄 최대 시간:',
+    titleBackend: '로컬 백엔드 서버 설정',
+    labelBackendPort: '백엔드 포트 (기본값: 8000)',
     footerText: '100% 오프라인 개인 정보 보호 • Studio0808',
     second: '초',
     alertPermission: '오디오 캡처 권한을 가져오지 못했습니다. 미디어가 재생 가능한 페이지인지 확인하십시오.\n오류 정보: '
@@ -325,15 +336,23 @@ function applyLanguage(lang) {
   
   document.getElementById('title-vad').textContent = getTranslation(lang, 'titleVad');
   updateVadLabels(lang);
+
+  document.getElementById('title-backend').textContent = getTranslation(lang, 'titleBackend');
+  document.querySelector('label[for="backend-port"]').textContent = getTranslation(lang, 'labelBackendPort');
   
   document.getElementById('footer-text').textContent = getTranslation(lang, 'footerText');
+}
+
+function parseBackendPort(value) {
+  const parsed = parseInt(value, 10);
+  return (Number.isInteger(parsed) && parsed >= 1 && parsed <= 65535) ? parsed : 8000;
 }
 
 // Load settings from storage
 chrome.storage.local.get([
   'ollamaUrl', 'modelName', 'deepseekKey', 'minSilence', 'maxSpeech',
   'uiLang', 'sourceLang', 'targetLang', 'showBilingual',
-  'bgColor', 'textColor', 'fontSize', 'historyLines'
+  'bgColor', 'textColor', 'fontSize', 'historyLines', 'backendPort'
 ], (result) => {
   if (result.ollamaUrl) ollamaUrlInput.value = result.ollamaUrl;
   if (result.modelName) modelNameInput.value = result.modelName;
@@ -360,6 +379,7 @@ chrome.storage.local.get([
   if (result.textColor) textColorInput.value = result.textColor;
   if (result.fontSize) fontSizeInput.value = result.fontSize;
   if (result.historyLines !== undefined) historyLinesInput.value = result.historyLines;
+  if (result.backendPort !== undefined) backendPortInput.value = parseBackendPort(result.backendPort);
 
   // Apply localization initially
   applyLanguage(uiLangInput.value);
@@ -381,7 +401,8 @@ const saveSettings = () => {
     bgColor: bgColorInput.value,
     textColor: textColorInput.value,
     fontSize: fontSizeInput.value,
-    historyLines: parseInt(historyLinesInput.value)
+    historyLines: parseInt(historyLinesInput.value),
+    backendPort: parseBackendPort(backendPortInput.value)
   };
   chrome.storage.local.set(settings);
   
@@ -440,6 +461,23 @@ minSilenceInput.addEventListener('input', () => {
 
 maxSpeechInput.addEventListener('input', () => {
   updateVadLabels(uiLangInput.value);
+  saveSettings();
+});
+
+let backendPortDebounceTimer = null;
+backendPortInput.addEventListener('input', () => {
+  if (backendPortDebounceTimer) clearTimeout(backendPortDebounceTimer);
+  backendPortDebounceTimer = setTimeout(() => {
+    const parsed = parseInt(backendPortInput.value, 10);
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 65535) {
+      saveSettings();
+    }
+  }, 500);
+});
+
+backendPortInput.addEventListener('change', () => {
+  if (backendPortDebounceTimer) clearTimeout(backendPortDebounceTimer);
+  backendPortInput.value = parseBackendPort(backendPortInput.value);
   saveSettings();
 });
 

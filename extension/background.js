@@ -119,7 +119,7 @@ async function startCapture(streamId, tabId) {
     await chrome.storage.local.set({ isCapturing: true, activeTabId: tabId });
     
     // 3. Load config from storage
-    const storage = await chrome.storage.local.get(['ollamaUrl', 'modelName', 'deepseekKey', 'minSilence', 'maxSpeech', 'showBilingual', 'sourceLang', 'targetLang']);
+    const storage = await chrome.storage.local.get(['ollamaUrl', 'modelName', 'deepseekKey', 'minSilence', 'maxSpeech', 'showBilingual', 'sourceLang', 'targetLang', 'backendPort']);
     const config = {
       ollamaUrl: storage.ollamaUrl || 'http://localhost:11434',
       modelName: storage.modelName || 'qwen2.5:3b-instruct',
@@ -127,7 +127,8 @@ async function startCapture(streamId, tabId) {
       minSilence: storage.minSilence !== undefined ? storage.minSilence : 0.5,
       maxSpeech: storage.maxSpeech !== undefined ? storage.maxSpeech : 6.0,
       sourceLang: storage.sourceLang || 'auto',
-      targetLang: storage.targetLang || 'none'
+      targetLang: storage.targetLang || 'none',
+      backendPort: storage.backendPort || 8000
     };
     const showBilingual = storage.showBilingual !== false;
     

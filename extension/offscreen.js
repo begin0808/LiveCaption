@@ -7,6 +7,11 @@ let config = {};
 let reconnectTimer = null;
 let reconnectDelay = 1000;
 
+function getBackendPort(cfg) {
+  const port = parseInt(cfg && cfg.backendPort, 10);
+  return (Number.isInteger(port) && port >= 1 && port <= 65535) ? port : 8000;
+}
+
 chrome.runtime.onMessage.addListener(async (message) => {
   if (message.target !== 'offscreen') return;
   
@@ -16,8 +21,28 @@ chrome.runtime.onMessage.addListener(async (message) => {
   }
   
   if (message.type === 'update-config') {
+    const prevPort = getBackendPort(config);
     config = message.config;
-    sendConfigToBackend();
+    const nextPort = getBackendPort(config);
+    if (prevPort !== nextPort && mediaStream) {
+      reconnectDelay = 1000;
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+      if (ws) {
+        ws.onclose = null;
+        try {
+          ws.close();
+        } catch (e) {
+          console.warn("Error closing WebSocket during port change:", e);
+        }
+        ws = null;
+      }
+      connectWebSocket();
+    } else {
+      sendConfigToBackend();
+    }
   }
 });
 
@@ -102,8 +127,9 @@ async function startRecording(streamId) {
 function connectWebSocket() {
   if (reconnectTimer) clearTimeout(reconnectTimer);
   
-  // Hardcoded to localhost backend (as we want offline/local security)
-  ws = new WebSocket('ws://127.0.0.1:8000/stream');
+  // Connect to local backend (offline/local security; port configurable)
+  const port = getBackendPort(config);
+  ws = new WebSocket(`ws://127.0.0.1:${port}/stream`);
   
   ws.onopen = () => {
     console.log("WebSocket backend connected successfully.");
