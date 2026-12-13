@@ -293,7 +293,9 @@ async def websocket_endpoint(websocket: WebSocket):
                             sample_rate=16000,
                         )
                         local_vad = sherpa_onnx.VoiceActivityDetector(vad_config, buffer_size_in_seconds=30)
-                        print(f"已更新後端設定: Ollama={ollama_url}, Model={model_name}, SourceLang={source_lang}, TargetLang={target_lang}")
+                        ds_key_clean = deepseek_key.strip() if isinstance(deepseek_key, str) else ""
+                        ds_status = f"已啟用 (sk-...{ds_key_clean[-4:]})" if len(ds_key_clean) > 10 else "未配置 (走本地/備用)"
+                        print(f"已更新後端設定: DeepSeek={ds_status}, Ollama={ollama_url}, Model={model_name}, SourceLang={source_lang}, TargetLang={target_lang}")
                         print(f"已動態更新 VAD 設定: min_silence={min_silence}s, max_speech={max_speech}s")
                 except Exception as e:
                     print(f"解析設定訊息或更新 VAD 失敗: {e}")
