@@ -11,6 +11,11 @@ const uiLangInput = document.getElementById('ui-lang');
 const sourceLangInput = document.getElementById('source-lang');
 const targetLangInput = document.getElementById('target-lang');
 const showBilingualInput = document.getElementById('show-bilingual');
+const strictOfflineInput = document.getElementById('strict-offline');
+const saveTranscriptInput = document.getElementById('save-transcript');
+const engineStatusRow = document.getElementById('engine-status-row');
+const engineStatus = document.getElementById('engine-status');
+const backendWarning = document.getElementById('backend-warning');
 const bgColorInput = document.getElementById('bg-color');
 const textColorInput = document.getElementById('text-color');
 const fontSizeInput = document.getElementById('font-size');
@@ -40,6 +45,16 @@ const i18n = {
     labelTargetLang: '字幕翻譯語言',
     optTargetNone: '僅顯示原文',
     labelShowBilingual: '雙語對照模式 (Bilingual Mode)',
+    labelStrictOffline: '嚴格離線模式（僅用本機，不送雲端）',
+    labelSaveTranscript: '自動儲存逐字稿紀錄 (.md)',
+    labelEngineStatus: '翻譯引擎:',
+    engineDeepseek: 'DeepSeek 雲端',
+    engineOllama: '本機 Ollama',
+    engineGoogle: 'Google 翻譯',
+    engineOpencc: '本機 OpenCC',
+    engineNone: '僅顯示原文',
+    engineOfflineFailed: '本機翻譯失敗',
+    engineFailed: '翻譯失敗',
     titleOllama: '本機翻譯設定 (Ollama)',
     noticeOllama: '⚠️ Ollama 需另行安裝，並自行下載 qwen2.5:3b-instruct 模型（約 2GB）。未安裝時系統會自動改用免費的 Google 翻譯，字幕仍可正常運作。',
     linkOllamaGuide: '安裝教學 →',
@@ -66,7 +81,7 @@ const i18n = {
     labelMaxSpeech: '單句最長上限:',
     titleBackend: '本機後端伺服器設定',
     labelBackendPort: '後端連接埠 (Port，預設 8000)',
-    footerText: '100% 離線隱私保護 • Studio0808',
+    footerText: '本機語音辨識 • 可選全離線翻譯 • Studio0808',
     second: '秒',
     alertPermission: '無法取得音訊擷取權限，請確認頁面為可播放媒體的網頁。\n錯誤資訊: '
   },
@@ -89,6 +104,16 @@ const i18n = {
     labelTargetLang: '字幕翻译语言',
     optTargetNone: '仅显示原文',
     labelShowBilingual: '双语对照模式 (Bilingual Mode)',
+    labelStrictOffline: '严格离线模式（仅用本地，不发云端）',
+    labelSaveTranscript: '自动保存逐字稿记录 (.md)',
+    labelEngineStatus: '翻译引擎:',
+    engineDeepseek: 'DeepSeek 云端',
+    engineOllama: '本地 Ollama',
+    engineGoogle: 'Google 翻译',
+    engineOpencc: '本地 OpenCC',
+    engineNone: '仅显示原文',
+    engineOfflineFailed: '本地翻译失败',
+    engineFailed: '翻译失败',
     titleOllama: '本地翻译设置 (Ollama)',
     noticeOllama: '⚠️ Ollama 需另行安装，并自行下载 qwen2.5:3b-instruct 模型（约 2GB）。未安装时系统会自动改用免费的 Google 翻译，字幕仍可正常运作。',
     linkOllamaGuide: '安装教程 →',
@@ -115,7 +140,7 @@ const i18n = {
     labelMaxSpeech: '单句最长上限:',
     titleBackend: '本地后端服务器设置',
     labelBackendPort: '后端端口 (Port，默认 8000)',
-    footerText: '100% 离线隐私保护 • Studio0808',
+    footerText: '本地语音识别 • 可选全离线翻译 • Studio0808',
     second: '秒',
     alertPermission: '无法获取音频捕获权限，请确认页面为可播放媒体的网页。\n错误信息: '
   },
@@ -138,6 +163,16 @@ const i18n = {
     labelTargetLang: 'Subtitle Translation Language',
     optTargetNone: 'Original Only',
     labelShowBilingual: 'Bilingual Mode',
+    labelStrictOffline: 'Strict Offline Mode (local only, never cloud)',
+    labelSaveTranscript: 'Auto-save Transcript (.md)',
+    labelEngineStatus: 'Engine:',
+    engineDeepseek: 'DeepSeek Cloud',
+    engineOllama: 'Local Ollama',
+    engineGoogle: 'Google Translate',
+    engineOpencc: 'Local OpenCC',
+    engineNone: 'Original Only',
+    engineOfflineFailed: 'Local Translation Failed',
+    engineFailed: 'Translation Failed',
     titleOllama: 'Local Translation (Ollama)',
     noticeOllama: '⚠️ Ollama must be installed separately, along with the qwen2.5:3b-instruct model (~2GB). Without it, the system automatically falls back to free Google Translate and captions still work.',
     linkOllamaGuide: 'Setup guide →',
@@ -164,7 +199,7 @@ const i18n = {
     labelMaxSpeech: 'Max Speech Duration:',
     titleBackend: 'Local Backend Server',
     labelBackendPort: 'Backend Port (default: 8000)',
-    footerText: '100% Offline Privacy Protection • Studio0808',
+    footerText: 'Local ASR • Optional Offline Translation • Studio0808',
     second: 's',
     alertPermission: 'Failed to acquire audio capture permission. Please ensure the page contains playable media.\nError: '
   },
@@ -187,6 +222,16 @@ const i18n = {
     labelTargetLang: '字幕翻訳言語',
     optTargetNone: '原文のみ表示',
     labelShowBilingual: '二言語表示モード',
+    labelStrictOffline: '完全オフラインモード（クラウド送信なし）',
+    labelSaveTranscript: '文字起こし自動保存 (.md)',
+    labelEngineStatus: '翻訳エンジン:',
+    engineDeepseek: 'DeepSeek クラウド',
+    engineOllama: 'ローカル Ollama',
+    engineGoogle: 'Google 翻訳',
+    engineOpencc: 'ローカル OpenCC',
+    engineNone: '原文のみ',
+    engineOfflineFailed: 'ローカル翻訳失敗',
+    engineFailed: '翻訳失敗',
     titleOllama: 'ローカル翻訳設定 (Ollama)',
     noticeOllama: '⚠️ Ollama は別途インストールが必要で、qwen2.5:3b-instruct モデル（約 2GB）もご自身でダウンロードしてください。未導入の場合は自動的に無料の Google 翻訳に切り替わり、字幕は正常に動作します。',
     linkOllamaGuide: 'インストール手順 →',
@@ -204,16 +249,16 @@ const i18n = {
     optSizeMedium: '中 (Medium)',
     optSizeLarge: '大 (Large)',
     optSizeXlarge: '特大 (X-Large)',
-    labelHistoryLines: '履歴字幕表示行수',
+    labelHistoryLines: '履歴字幕表示行数',
     optHistory0: '最新の1行のみ (履歴なし)',
     optHistory1: '最新 + 前の1行 (履歴1行)',
-    optHistory2: '最新 + 前의2行 (履歴2行)',
+    optHistory2: '最新 + 前の2行 (履歴2行)',
     titleVad: '高度な音声セグメンテーション (VAD)',
     labelMinSilence: '無音判定時間:',
     labelMaxSpeech: '単句最大時間:',
     titleBackend: 'ローカルバックエンド設定',
     labelBackendPort: 'バックエンドポート (既定: 8000)',
-    footerText: '100% オフラインプライバシー保護 • Studio0808',
+    footerText: 'ローカル音声認識 • オフライン翻訳対応 • Studio0808',
     second: '秒',
     alertPermission: '音声キャプチャ権限を取得できませんでした。メディア再生可能なページであることを確認してください。\nエラー情報: '
   },
@@ -236,6 +281,16 @@ const i18n = {
     labelTargetLang: '자막 번역 언어',
     optTargetNone: '원본만 표시',
     labelShowBilingual: '이중 언어 대조 모드',
+    labelStrictOffline: '완전 오프라인 모드 (클라우드 전송 안 함)',
+    labelSaveTranscript: '녹취록 자동 저장 (.md)',
+    labelEngineStatus: '번역 엔진:',
+    engineDeepseek: 'DeepSeek 클라우드',
+    engineOllama: '로컬 Ollama',
+    engineGoogle: 'Google 번역',
+    engineOpencc: '로컬 OpenCC',
+    engineNone: '원본만 표시',
+    engineOfflineFailed: '로컬 번역 실패',
+    engineFailed: '번역 실패',
     titleOllama: '로컬 번역 설정 (Ollama)',
     noticeOllama: '⚠️ Ollama는 별도로 설치해야 하며, qwen2.5:3b-instruct 모델(약 2GB)도 직접 내려받아야 합니다. 설치하지 않으면 무료 Google 번역으로 자동 전환되어 자막은 정상 작동합니다.',
     linkOllamaGuide: '설치 가이드 →',
@@ -258,11 +313,11 @@ const i18n = {
     optHistory1: '최신 + 이전 1줄 표시 (1개 기록)',
     optHistory2: '최신 + 이전 2줄 표시 (2개 기록)',
     titleVad: '고급 음성 분할 설정 (VAD)',
-    labelMinSilence: '음절 무음 시간:',
+    labelMinSilence: '문장 분리 무음 시간:',
     labelMaxSpeech: '한 줄 최대 시간:',
     titleBackend: '로컬 백엔드 서버 설정',
     labelBackendPort: '백엔드 포트 (기본값: 8000)',
-    footerText: '100% 오프라인 개인 정보 보호 • Studio0808',
+    footerText: '로컬 음성 인식 • 오프라인 번역 지원 • Studio0808',
     second: '초',
     alertPermission: '오디오 캡처 권한을 가져오지 못했습니다. 미디어가 재생 가능한 페이지인지 확인하십시오.\n오류 정보: '
   }
@@ -279,12 +334,14 @@ function updateVadLabels(lang) {
   const minLabel = getTranslation(lang, 'labelMinSilence');
   const maxLabel = getTranslation(lang, 'labelMaxSpeech');
   const secUnit = getTranslation(lang, 'second');
-  
-  const minSilenceLabel = document.querySelector('label[for="min-silence"]');
-  minSilenceLabel.innerHTML = `${minLabel} <span id="min-silence-val">${minVal}</span> ${secUnit}`;
-  
-  const maxSpeechLabel = document.querySelector('label[for="max-speech"]');
-  maxSpeechLabel.innerHTML = `${maxLabel} <span id="max-speech-val">${maxVal}</span> ${secUnit}`;
+
+  document.getElementById('min-silence-label-text').textContent = minLabel;
+  document.getElementById('min-silence-val').textContent = minVal;
+  document.getElementById('min-silence-unit').textContent = secUnit;
+
+  document.getElementById('max-speech-label-text').textContent = maxLabel;
+  document.getElementById('max-speech-val').textContent = maxVal;
+  document.getElementById('max-speech-unit').textContent = secUnit;
 }
 
 function applyLanguage(lang) {
@@ -305,6 +362,9 @@ function applyLanguage(lang) {
   document.getElementById('label-target-lang').textContent = getTranslation(lang, 'labelTargetLang');
   document.getElementById('opt-target-none').textContent = getTranslation(lang, 'optTargetNone');
   document.getElementById('label-show-bilingual').textContent = getTranslation(lang, 'labelShowBilingual');
+  document.getElementById('label-strict-offline').textContent = getTranslation(lang, 'labelStrictOffline');
+  document.getElementById('label-save-transcript').textContent = getTranslation(lang, 'labelSaveTranscript');
+  document.getElementById('label-engine-status').textContent = getTranslation(lang, 'labelEngineStatus');
   
   document.getElementById('title-ollama').textContent = getTranslation(lang, 'titleOllama');
   document.getElementById('notice-ollama').textContent = getTranslation(lang, 'noticeOllama');
@@ -348,10 +408,16 @@ function parseBackendPort(value) {
   return (Number.isInteger(parsed) && parsed >= 1 && parsed <= 65535) ? parsed : 8000;
 }
 
+function normalizeSourceLang(value) {
+  if (value === 'zh-TW' || value === 'zh-CN' || value === 'zh') return 'zh';
+  if (['auto', 'yue', 'en', 'ja', 'ko'].includes(value)) return value;
+  return 'auto';
+}
+
 // Load settings from storage
 chrome.storage.local.get([
   'ollamaUrl', 'modelName', 'deepseekKey', 'minSilence', 'maxSpeech',
-  'uiLang', 'sourceLang', 'targetLang', 'showBilingual',
+  'uiLang', 'sourceLang', 'targetLang', 'showBilingual', 'strictOffline', 'saveTranscript',
   'bgColor', 'textColor', 'fontSize', 'historyLines', 'backendPort'
 ], (result) => {
   if (result.ollamaUrl) ollamaUrlInput.value = result.ollamaUrl;
@@ -363,18 +429,22 @@ chrome.storage.local.get([
   if (result.maxSpeech !== undefined) {
     maxSpeechInput.value = result.maxSpeech;
   }
-  if (result.uiLang) {
+  if (result.uiLang && i18n[result.uiLang]) {
     uiLangInput.value = result.uiLang;
+  } else if (result.uiLang) {
+    uiLangInput.value = 'en';
   } else {
     uiLangInput.value = 'zh-TW';
   }
-  if (result.sourceLang) sourceLangInput.value = result.sourceLang;
+  if (result.sourceLang) sourceLangInput.value = normalizeSourceLang(result.sourceLang);
   if (result.targetLang) targetLangInput.value = result.targetLang;
   if (result.showBilingual !== undefined) {
     showBilingualInput.checked = result.showBilingual;
   } else {
     showBilingualInput.checked = true;
   }
+  strictOfflineInput.checked = result.strictOffline === true;
+  saveTranscriptInput.checked = result.saveTranscript !== false;
   if (result.bgColor) bgColorInput.value = result.bgColor;
   if (result.textColor) textColorInput.value = result.textColor;
   if (result.fontSize) fontSizeInput.value = result.fontSize;
@@ -386,8 +456,8 @@ chrome.storage.local.get([
   updateStatus();
 });
 
-// Update settings in storage on input
-const saveSettings = () => {
+// Update settings in storage; only propagate to backend when backend-relevant settings change
+const saveSettings = ({ notifyBackend = true } = {}) => {
   const settings = {
     ollamaUrl: ollamaUrlInput.value,
     modelName: modelNameInput.value,
@@ -398,6 +468,8 @@ const saveSettings = () => {
     sourceLang: sourceLangInput.value,
     targetLang: targetLangInput.value,
     showBilingual: showBilingualInput.checked,
+    strictOffline: strictOfflineInput.checked,
+    saveTranscript: saveTranscriptInput.checked,
     bgColor: bgColorInput.value,
     textColor: textColorInput.value,
     fontSize: fontSizeInput.value,
@@ -406,11 +478,19 @@ const saveSettings = () => {
   };
   chrome.storage.local.set(settings);
   
-  // Also propagate config to backend if currently active
-  chrome.runtime.sendMessage({
-    type: 'update-config',
-    config: settings
-  });
+  if (notifyBackend) {
+    // Propagate backend-relevant config to offscreen / backend if currently active
+    chrome.runtime.sendMessage({
+      type: 'update-config',
+      config: settings
+    });
+  } else {
+    // Keep captured tab's subtitle mode in sync even when popup is opened on another tab
+    chrome.runtime.sendMessage({
+      type: 'update-ui-config',
+      config: settings
+    });
+  }
 
   // Notify content script in the active tab to update styles, lines, and mode in real-time
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
@@ -436,32 +516,55 @@ const saveSettings = () => {
   });
 };
 
-ollamaUrlInput.addEventListener('input', saveSettings);
-modelNameInput.addEventListener('input', saveSettings);
-deepseekKeyInput.addEventListener('input', saveSettings);
+let textInputDebounceTimer = null;
+const scheduleBackendTextSave = () => {
+  if (textInputDebounceTimer) clearTimeout(textInputDebounceTimer);
+  textInputDebounceTimer = setTimeout(() => {
+    saveSettings({ notifyBackend: true });
+  }, 400);
+};
+const flushBackendTextSave = () => {
+  if (textInputDebounceTimer) clearTimeout(textInputDebounceTimer);
+  saveSettings({ notifyBackend: true });
+};
+
+ollamaUrlInput.addEventListener('input', scheduleBackendTextSave);
+ollamaUrlInput.addEventListener('change', flushBackendTextSave);
+modelNameInput.addEventListener('input', scheduleBackendTextSave);
+modelNameInput.addEventListener('change', flushBackendTextSave);
+deepseekKeyInput.addEventListener('input', scheduleBackendTextSave);
+deepseekKeyInput.addEventListener('change', flushBackendTextSave);
 
 uiLangInput.addEventListener('change', () => {
   applyLanguage(uiLangInput.value);
-  saveSettings();
+  saveSettings({ notifyBackend: false });
   updateStatus();
 });
-sourceLangInput.addEventListener('change', saveSettings);
-targetLangInput.addEventListener('change', saveSettings);
-showBilingualInput.addEventListener('change', saveSettings);
+sourceLangInput.addEventListener('change', () => saveSettings({ notifyBackend: true }));
+targetLangInput.addEventListener('change', () => saveSettings({ notifyBackend: true }));
+showBilingualInput.addEventListener('change', () => saveSettings({ notifyBackend: false }));
+strictOfflineInput.addEventListener('change', () => saveSettings({ notifyBackend: true }));
+saveTranscriptInput.addEventListener('change', () => saveSettings({ notifyBackend: true }));
 
-bgColorInput.addEventListener('input', saveSettings);
-textColorInput.addEventListener('input', saveSettings);
-fontSizeInput.addEventListener('change', saveSettings);
-historyLinesInput.addEventListener('change', saveSettings);
+bgColorInput.addEventListener('input', () => saveSettings({ notifyBackend: false }));
+textColorInput.addEventListener('input', () => saveSettings({ notifyBackend: false }));
+fontSizeInput.addEventListener('change', () => saveSettings({ notifyBackend: false }));
+historyLinesInput.addEventListener('change', () => saveSettings({ notifyBackend: false }));
 
 minSilenceInput.addEventListener('input', () => {
   updateVadLabels(uiLangInput.value);
-  saveSettings();
+});
+minSilenceInput.addEventListener('change', () => {
+  updateVadLabels(uiLangInput.value);
+  saveSettings({ notifyBackend: true });
 });
 
 maxSpeechInput.addEventListener('input', () => {
   updateVadLabels(uiLangInput.value);
-  saveSettings();
+});
+maxSpeechInput.addEventListener('change', () => {
+  updateVadLabels(uiLangInput.value);
+  saveSettings({ notifyBackend: true });
 });
 
 let backendPortDebounceTimer = null;
@@ -470,7 +573,7 @@ backendPortInput.addEventListener('input', () => {
   backendPortDebounceTimer = setTimeout(() => {
     const parsed = parseInt(backendPortInput.value, 10);
     if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 65535) {
-      saveSettings();
+      saveSettings({ notifyBackend: true });
     }
   }, 500);
 });
@@ -478,7 +581,7 @@ backendPortInput.addEventListener('input', () => {
 backendPortInput.addEventListener('change', () => {
   if (backendPortDebounceTimer) clearTimeout(backendPortDebounceTimer);
   backendPortInput.value = parseBackendPort(backendPortInput.value);
-  saveSettings();
+  saveSettings({ notifyBackend: true });
 });
 
 // Query status on popup open
@@ -513,6 +616,36 @@ const updateStatus = () => {
         connectionStatus.textContent = isCapturing ? getTranslation(lang, 'statusConnecting') : getTranslation(lang, 'statusDisconnected');
         connectionStatus.className = 'status offline';
       }
+
+      // Update active translation engine & backend warning/error banner
+      const statusInfo = response.backendStatus || null;
+      const engineKeyMap = {
+        deepseek: 'engineDeepseek',
+        ollama: 'engineOllama',
+        google: 'engineGoogle',
+        opencc: 'engineOpencc',
+        none: 'engineNone',
+        offline_failed: 'engineOfflineFailed',
+        failed: 'engineFailed'
+      };
+      if (statusInfo && statusInfo.engine && engineKeyMap[statusInfo.engine] && isCapturing) {
+        engineStatusRow.style.display = 'flex';
+        engineStatus.textContent = getTranslation(lang, engineKeyMap[statusInfo.engine]);
+        engineStatus.className = (statusInfo.engine === 'offline_failed' || statusInfo.engine === 'failed')
+          ? 'status offline'
+          : 'status online';
+      } else {
+        engineStatusRow.style.display = 'none';
+      }
+
+      if (statusInfo && (statusInfo.error || statusInfo.warning)) {
+        backendWarning.style.display = 'block';
+        backendWarning.textContent = statusInfo.error || statusInfo.warning;
+        backendWarning.className = statusInfo.error ? 'status-warning error' : 'status-warning';
+      } else {
+        backendWarning.style.display = 'none';
+        backendWarning.textContent = '';
+      }
     }
   });
 };
@@ -529,7 +662,10 @@ toggleBtn.addEventListener('click', async () => {
       setTimeout(updateStatus, 200);
     });
   } else {
-    saveSettings();
+    if (textInputDebounceTimer) clearTimeout(textInputDebounceTimer);
+    if (backendPortDebounceTimer) clearTimeout(backendPortDebounceTimer);
+    backendPortInput.value = parseBackendPort(backendPortInput.value);
+    saveSettings({ notifyBackend: false });
     try {
       // 1. Get active tab
       const tabs = await chrome.tabs.query({ active: true, currentWindow: true });

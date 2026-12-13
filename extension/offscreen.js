@@ -6,6 +6,7 @@ let ws = null;
 let config = {};
 let reconnectTimer = null;
 let reconnectDelay = 1000;
+let fatalBackendError = false;
 
 function getBackendPort(cfg) {
   const port = parseInt(cfg && cfg.backendPort, 10);
@@ -80,6 +81,17 @@ async function startRecording(streamId) {
       }
     }
     
+    // Notify background if captured audio track ends (e.g., tab closed or navigated away)
+    mediaStream.getAudioTracks().forEach(track => {
+      track.onended = () => {
+        console.log("Captured audio track ended.");
+        chrome.runtime.sendMessage({
+          target: 'background',
+          type: 'offscreen-stream-ended'
+        });
+      };
+    });
+
     // 2. Play original audio stream back to user so they hear it
     playbackContext = new AudioContext();
     const playbackSource = playbackContext.createMediaStreamSource(mediaStream);
@@ -92,8 +104,8 @@ async function startRecording(streamId) {
     audioContext = new AudioContext({ sampleRate: 16000 });
     const source = audioContext.createMediaStreamSource(mediaStream);
     
-    // Buffer size of 4096 frames
-    processor = audioContext.createScriptProcessor(4096, 1, 1);
+    // Buffer size of 1024 frames (~64ms at 16kHz for lower latency)
+    processor = audioContext.createScriptProcessor(1024, 1, 1);
     
     source.connect(processor);
     processor.connect(audioContext.destination); // Required to trigger onaudioprocess
@@ -126,6 +138,7 @@ async function startRecording(streamId) {
 
 function connectWebSocket() {
   if (reconnectTimer) clearTimeout(reconnectTimer);
+  fatalBackendError = false;
   
   // Connect to local backend (offline/local security; port configurable)
   const port = getBackendPort(config);
@@ -153,6 +166,25 @@ function connectWebSocket() {
           type: 'subtitle-data',
           data: data
         });
+      } else if (data.event === 'status') {
+        chrome.runtime.sendMessage({
+          target: 'background',
+          type: 'backend-status',
+          engine: data.engine || '',
+          warning: data.warning || ''
+        });
+      } else if (data.event === 'error') {
+        fatalBackendError = true;
+        if (reconnectTimer) {
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        }
+        chrome.runtime.sendMessage({
+          target: 'background',
+          type: 'backend-error',
+          code: data.code || 'backend_error',
+          message: data.message || '後端發生錯誤'
+        });
       }
     } catch (e) {
       console.warn("Failed to parse backend message:", e);
@@ -166,8 +198,8 @@ function connectWebSocket() {
       type: 'websocket-disconnected'
     });
     
-    // Attempt auto-reconnect if capture is active
-    if (mediaStream) {
+    // Attempt auto-reconnect if capture is active and not terminated by fatal backend error
+    if (mediaStream && !fatalBackendError) {
       console.log(`WebSocket disconnected. Retrying in ${reconnectDelay / 1000}s...`);
       reconnectTimer = setTimeout(() => {
         reconnectDelay = Math.min(reconnectDelay * 2, 16000);
@@ -191,7 +223,9 @@ function sendConfigToBackend() {
       min_silence: config.minSilence,
       max_speech: config.maxSpeech,
       source_lang: config.sourceLang,
-      target_lang: config.targetLang
+      target_lang: config.targetLang,
+      strict_offline: config.strictOffline === true,
+      save_transcript: config.saveTranscript !== false
     }));
   }
 }
@@ -241,6 +275,7 @@ function cleanup() {
     try {
       mediaStream.getTracks().forEach(track => {
         try {
+          track.onended = null;
           track.stop();
         } catch (err) {
           console.warn("Error stopping track:", err);

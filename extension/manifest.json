@@ -2,12 +2,13 @@
   "manifest_version": 3,
   "name": "Studio0808 LiveCaption",
   "version": "1.0.0",
-  "description": "即時影片語音翻譯雙語字幕外掛 (100% 本機與隱私)",
+  "description": "即時影片語音翻譯雙語字幕外掛（本機語音辨識，可選全離線或雲端翻譯）",
   "permissions": [
     "tabCapture",
     "offscreen",
     "activeTab",
-    "storage"
+    "storage",
+    "scripting"
   ],
   "host_permissions": [
     "<all_urls>"

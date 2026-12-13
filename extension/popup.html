@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="popup.css">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <div class="card">
@@ -25,6 +24,11 @@
         <span class="label">擷取狀態:</span>
         <span id="capture-status" class="status inactive">未啟動</span>
       </div>
+      <div class="status-item" id="engine-status-row" style="display: none;">
+        <span class="label" id="label-engine-status">翻譯引擎:</span>
+        <span id="engine-status" class="status"></span>
+      </div>
+      <div id="backend-warning" class="status-warning" style="display: none;"></div>
     </div>
 
     <div class="input-group" style="margin-bottom: 16px;">
@@ -35,10 +39,6 @@
         <option value="en">英文 (English)</option>
         <option value="ja">日文 (Japanese)</option>
         <option value="ko">韓文 (Korean)</option>
-        <option value="es">西班牙文 (Spanish)</option>
-        <option value="fr">法文 (French)</option>
-        <option value="de">德文 (German)</option>
-        <option value="ru">俄文 (Russian)</option>
       </select>
     </div>
 
@@ -51,15 +51,11 @@
       <label for="source-lang" id="label-source-lang">影片來源語言</label>
       <select id="source-lang" style="cursor: pointer;">
         <option value="auto" id="opt-source-auto">自動偵測 (Auto)</option>
-        <option value="zh-TW">繁體中文 (Traditional Chinese)</option>
-        <option value="zh-CN">簡體中文 (Simplified Chinese)</option>
+        <option value="zh">中文／國語 (Chinese)</option>
+        <option value="yue">粵語 (Cantonese)</option>
         <option value="en">英文 (English)</option>
         <option value="ja">日文 (Japanese)</option>
         <option value="ko">韓文 (Korean)</option>
-        <option value="es">西班牙文 (Spanish)</option>
-        <option value="fr">法文 (French)</option>
-        <option value="de">德文 (German)</option>
-        <option value="ru">俄文 (Russian)</option>
       </select>
     </div>
 
@@ -82,6 +78,16 @@
     <div class="input-group checkbox-wrapper">
       <input type="checkbox" id="show-bilingual" checked style="width: auto; margin: 0; cursor: pointer;">
       <label for="show-bilingual" id="label-show-bilingual" style="margin: 0; cursor: pointer; font-size: 13px; font-weight: 600;">雙語對照模式 (Bilingual Mode)</label>
+    </div>
+
+    <div class="input-group checkbox-wrapper">
+      <input type="checkbox" id="strict-offline" style="width: auto; margin: 0; cursor: pointer;">
+      <label for="strict-offline" id="label-strict-offline" style="margin: 0; cursor: pointer; font-size: 12px; font-weight: 600;">嚴格離線模式（僅用本機，不送雲端）</label>
+    </div>
+
+    <div class="input-group checkbox-wrapper">
+      <input type="checkbox" id="save-transcript" checked style="width: auto; margin: 0; cursor: pointer;">
+      <label for="save-transcript" id="label-save-transcript" style="margin: 0; cursor: pointer; font-size: 12px; font-weight: 600;">自動儲存逐字稿紀錄 (.md)</label>
     </div>
 
     <div class="section-title" id="title-ollama">本機翻譯設定 (Ollama)</div>
@@ -141,11 +147,11 @@
 
     <div class="section-title" id="title-vad">進階語音切分設定 (VAD)</div>
     <div class="input-group">
-      <label for="min-silence">斷句靜音時間: <span id="min-silence-val">0.5</span> 秒</label>
+      <label for="min-silence"><span id="min-silence-label-text">斷句靜音時間:</span> <span id="min-silence-val">0.5</span> <span id="min-silence-unit">秒</span></label>
       <input type="range" id="min-silence" min="0.2" max="1.2" step="0.1" value="0.5" style="width: 100%; margin: 4px 0;">
     </div>
     <div class="input-group">
-      <label for="max-speech">單句最長上限: <span id="max-speech-val">6.0</span> 秒</label>
+      <label for="max-speech"><span id="max-speech-label-text">單句最長上限:</span> <span id="max-speech-val">6.0</span> <span id="max-speech-unit">秒</span></label>
       <input type="range" id="max-speech" min="2.0" max="12.0" step="0.5" value="6.0" style="width: 100%; margin: 4px 0;">
     </div>
 
@@ -156,7 +162,7 @@
     </div>
     
     <div class="footer">
-      <p id="footer-text">100% 離線隱私保護 • Studio0808</p>
+      <p id="footer-text">本機語音辨識 • 可選全離線翻譯 • Studio0808</p>
     </div>
   </div>
   <script src="popup.js"></script>

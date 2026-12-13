@@ -16,7 +16,7 @@ body {
   padding: 10px;
   width: 320px;
   background-color: var(--bg-color);
-  font-family: 'Outfit', sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif;
   color: var(--text-primary);
   overflow-x: hidden;
 }
@@ -156,6 +156,24 @@ body {
   color: var(--primary-color);
 }
 
+.status-warning {
+  margin-top: 4px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #b45309;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  word-break: break-word;
+}
+
+.status-warning.error {
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
 .section-title {
   font-size: 11px;
   font-weight: 700;
@@ -174,7 +192,7 @@ body {
   padding: 10px;
   border: none;
   border-radius: 10px;
-  font-family: 'Outfit', sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -225,7 +243,7 @@ body {
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 8px;
   color: var(--text-primary);
-  font-family: 'Outfit', sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif;
   font-size: 13px;
   transition: all 0.3s;
 }

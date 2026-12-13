@@ -5,7 +5,11 @@ let maxHistoryLines = 0; // 0 = only show latest, 1 = latest + 1 history, 2 = la
 
 // Initialize subtitle overlay
 function initSubtitleOverlay() {
-  if (document.getElementById('studio0808-subtitle-container')) return;
+  const existing = document.getElementById('studio0808-subtitle-container');
+  if (existing) {
+    subtitleContainer = existing;
+    return;
+  }
   
   subtitleContainer = document.createElement('div');
   subtitleContainer.id = 'studio0808-subtitle-container';
@@ -208,8 +212,15 @@ function renderHistorySubtitles(targetLang, showBilingual) {
   subtitleContainer.classList.add('visible');
 }
 
-// Listen to runtime messages from background.js
+// Listen to runtime messages from background.js (guarded against duplicate injection)
+if (!window.__studio0808LiveCaptionListenerRegistered) {
+window.__studio0808LiveCaptionListenerRegistered = true;
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === 'ping') {
+    sendResponse({ ok: true });
+    return;
+  }
+
   if (message.type === 'show-subtitles') {
     initSubtitleOverlay();
     subtitleHistory = []; // Reset history queue
@@ -301,6 +312,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     });
   }
 });
+}
 
 function applySubtitleStyles(bg, text, fontSize) {
   if (!subtitleContainer) return;
